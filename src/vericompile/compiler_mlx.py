@@ -20,7 +20,7 @@ class LocalMLXCompiler:
 
     def __init__(
         self,
-        model_id: str = "Qwen/Qwen3-4B-MLX-4bit",
+        model_id: str = "wasabihu/VeriCompile-Reader-1.7B-MLX-8bit",
         adapter_path: str | None = None,
     ) -> None:
         import mlx.core as mx

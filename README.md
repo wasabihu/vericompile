@@ -97,13 +97,22 @@ Built-in deterministic guardrails:
 
 ## Optional Apple Silicon MLX Acceleration (`[mlx]`)
 
-For 100% offline local inference on Apple Silicon Macs:
+For 100% offline local inference on Apple Silicon Macs, pair VeriCompile with our clean-room Apache-2.0 MLX compiler weights **[`wasabihu/VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit)** (`1.83 GB`, trained strictly on `CC-BY-4.0` CUAD/EuropePMC + `SEC` public filings + PRC public statutes + clean synthetic data):
 
 ```bash
 pip install -e ".[mlx]"
 ```
 
+```python
+from vericompile.compiler_mlx import LocalMLXCompiler
+
+compiler = LocalMLXCompiler("wasabihu/VeriCompile-Reader-1.7B-MLX-8bit")
+res = compiler.compile_and_verify(doc, question)
+print(res["status"], res["value"], res["evidence"])
+```
+
 - **`vericompile.compiler_mlx.LocalMLXCompiler`**:
+  - Defaults to [`wasabihu/VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit) (or any MLX-compatible Qwen3 model).
   - Pre-evaluates the immutable `SYSTEM_PROMPT` (~1,072 tokens) into an MLX KV prefix cache once at load time, skipping system prefill on every query.
   - Combines wide-table **column focusing** (`focus_wide_tables_for_prompt`) + long-table **row pruning** (`prune_long_tables_for_prompt`) with an automatic **zero-false-ABSENT unpruned fallback** whenever omitted lines contain a query signal.
   - Calls `mx.clear_cache()` cleanly between calls to avoid unified-memory pressure on 16–24 GB Macs.
@@ -152,7 +161,7 @@ VeriCompile fits alongside our other zero-cloud, local-first verification & RAG 
 - **[sessfork](https://github.com/wasabihu/sessfork)** — Fork live Chrome sessions into headless AI agent browsers with zero focus theft.
 - **[kbwall](https://github.com/wasabihu/kbwall)** — ~1 MB air-gapped, read-only Rust MCP firewall emitting canonical `xerj://` byte-span URIs.
 - **[claimcite](https://github.com/wasabihu/claimcite)** — Zero-dependency citation & local byte-span quote verifier (CLI + MCP).
-- **[vericorpus](https://github.com/wasabihu/vericorpus)** — Audit-grade signed public corpora + clean-room Hugging Face models ([`wasabihu/VeriCorpus-Reranker-0.6B`](https://huggingface.co/wasabihu/VeriCorpus-Reranker-0.6B), [`wasabihu/xerj-bilingual-fin-law-384`](https://huggingface.co/wasabihu/xerj-bilingual-fin-law-384)).
+- **[vericorpus](https://github.com/wasabihu/vericorpus)** — Audit-grade signed public corpora + clean-room Hugging Face 3-stage stack ([`wasabihu/xerj-bilingual-fin-law-384`](https://huggingface.co/wasabihu/xerj-bilingual-fin-law-384) → [`wasabihu/VeriCorpus-Reranker-0.6B`](https://huggingface.co/wasabihu/VeriCorpus-Reranker-0.6B) → [`wasabihu/VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit)).
 
 ## License
 

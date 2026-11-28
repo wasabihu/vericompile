@@ -42,11 +42,21 @@ vericompile demo
 
 ## 可选 Apple Silicon MLX 本地加速（`[mlx]`）
 
+搭配我们同步开源的纯洁净 Apache-2.0 编译权重 **[`wasabihu/VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit)**（`1.83 GB`，仅用 `CC-BY-4.0` CUAD/EuropePMC + `SEC` 公开年报 + 中国公有领域法规 + 纯合成数据训练），可在 Apple Silicon Mac 上零云端开箱实跑：
+
 ```bash
 pip install -e ".[mlx]"
 ```
 
-- **`LocalMLXCompiler`**：启动时一次性预计算固定 `SYSTEM_PROMPT`（~1,072 tokens）的不可变 KV 前缀缓存，后续每次提问直接跳过系统提示词重算；内置宽表列聚焦 + 长表行裁剪（附零误拒自动回退原表门禁）与 `mx.clear_cache()` 内存回收。
+```python
+from vericompile.compiler_mlx import LocalMLXCompiler
+
+compiler = LocalMLXCompiler("wasabihu/VeriCompile-Reader-1.7B-MLX-8bit")
+res = compiler.compile_and_verify(doc, question)
+print(res["status"], res["value"], res["evidence"])
+```
+
+- **`LocalMLXCompiler`**：默认对接 [`wasabihu/VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit)；启动时一次性预计算固定 `SYSTEM_PROMPT`（~1,072 tokens）的不可变 KV 前缀缓存，后续每次提问直接跳过系统提示词重算；内置宽表列聚焦 + 长表行裁剪（附零误拒自动回退原表门禁）与 `mx.clear_cache()` 内存回收。
 - **`LocalMLXReranker`**：同一问题的多篇候选页共享 `<Instruct><Query>` KV 前缀，开箱兼容已开源的 Apache-2.0 纯洁净重排模型 [`wasabihu/VeriCorpus-Reranker-0.6B`](https://huggingface.co/wasabihu/VeriCorpus-Reranker-0.6B) 及 `Qwen/Qwen3-Reranker-*`。
 
 ---
@@ -66,7 +76,7 @@ pip install -e ".[mlx]"
 - **[sessfork](https://github.com/wasabihu/sessfork)** — 无头复用本机 Chrome 登录态，不抢前台窗口焦点。
 - **[kbwall](https://github.com/wasabihu/kbwall)** — ~1 MB 纯 Rust 只读本地知识库 MCP 防火墙，输出 `xerj://` 字节偏移 URI。
 - **[claimcite](https://github.com/wasabihu/claimcite)** — 零依赖引文与本地字节偏移逐字核验器（CLI + MCP）。
-- **[vericorpus](https://github.com/wasabihu/vericorpus)** — 带签名公开语料与纯洁净 Hugging Face 权重（[`VeriCorpus-Reranker-0.6B`](https://huggingface.co/wasabihu/VeriCorpus-Reranker-0.6B)、[`xerj-bilingual-fin-law-384`](https://huggingface.co/wasabihu/xerj-bilingual-fin-law-384)）。
+- **[vericorpus](https://github.com/wasabihu/vericorpus)** — 带签名公开语料与纯洁净 Hugging Face 全栈三件套权重（[`xerj-bilingual-fin-law-384`](https://huggingface.co/wasabihu/xerj-bilingual-fin-law-384) → [`VeriCorpus-Reranker-0.6B`](https://huggingface.co/wasabihu/VeriCorpus-Reranker-0.6B) → [`VeriCompile-Reader-1.7B-MLX-8bit`](https://huggingface.co/wasabihu/VeriCompile-Reader-1.7B-MLX-8bit)）。
 
 ## 开源协议
 
