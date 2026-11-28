@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vericompile"
+version = "0.1.0"
+description = "Zero-dependency neuro-symbolic verification compiler: force any LLM to quote verbatim text spans & compile deterministic JSON arithmetic with zero hallucinated numbers."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "wasabihu" }]
+keywords = [
+  "llm",
+  "hallucination",
+  "neuro-symbolic",
+  "rag",
+  "verification",
+  "financial-ai",
+  "mlx",
+  "apple-silicon",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.22", "mlx-lm>=0.22"]
+
+[project.scripts]
+vericompile = "vericompile.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/wasabihu/vericompile"
+Repository = "https://github.com/wasabihu/vericompile"
+Issues = "https://github.com/wasabihu/vericompile/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
